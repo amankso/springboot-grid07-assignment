@@ -1,0 +1,35 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/grid07db
+    username: grid07user
+    password: grid07pass
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000ms
+
+  # Scheduler
+  task:
+    scheduling:
+      pool:
+        size: 5
+
+server:
+  port: 8080
+
+logging:
+  level:
+    com.grid07: DEBUG
+    org.springframework.data.redis: INFO

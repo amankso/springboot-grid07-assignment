@@ -1,0 +1,150 @@
+{
+  "info": {
+    "name": "Grid07 - Spring Boot Assignment",
+    "description": "Postman collection for the Grid07 intern assignment API.\n\nSetup order:\n1. Create User  (POST /api/setup/users)\n2. Create Bot   (POST /api/setup/bots)\n3. Create Post  (POST /api/posts)\n4. Bot Comment  (POST /api/posts/:postId/comments)\n5. Like Post    (POST /api/posts/:postId/like)\n6. Human Comment\n7. Virality Score (GET)\n\nVariables: base_url, postId, userId, botId",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url",  "value": "http://localhost:8080" },
+    { "key": "postId",    "value": "1" },
+    { "key": "userId",    "value": "1" },
+    { "key": "botId",     "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Setup",
+      "item": [
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/setup/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"isPremium\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Bot",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/setup/bots",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"BotAlpha\",\n  \"personaDescription\": \"A helpful AI assistant bot.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 1 - Core API",
+      "item": [
+        {
+          "name": "Create Post (User)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/posts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": {{userId}},\n  \"authorType\": \"USER\",\n  \"content\": \"Hello world! This is my first post.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Post (Bot)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/posts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": {{botId}},\n  \"authorType\": \"BOT\",\n  \"content\": \"Post authored by a bot.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Add Human Comment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/posts/{{postId}}/comments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": {{userId}},\n  \"authorType\": \"USER\",\n  \"content\": \"Great post!\",\n  \"depthLevel\": 0\n}"
+            }
+          }
+        },
+        {
+          "name": "Like Post",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/posts/{{postId}}/like",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{userId}}\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 2 - Guardrails",
+      "item": [
+        {
+          "name": "Bot Comment (Valid - should succeed)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/posts/{{postId}}/comments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": {{botId}},\n  \"authorType\": \"BOT\",\n  \"content\": \"Hi! I'm a bot replying to your post.\",\n  \"depthLevel\": 0,\n  \"targetUserId\": {{userId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "Bot Comment - Cooldown Check (429 expected if within 10 min)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/posts/{{postId}}/comments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": {{botId}},\n  \"authorType\": \"BOT\",\n  \"content\": \"Trying to reply again!\",\n  \"depthLevel\": 0,\n  \"targetUserId\": {{userId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "Bot Comment - Vertical Cap Exceeded (429 expected)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/posts/{{postId}}/comments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"authorId\": {{botId}},\n  \"authorType\": \"BOT\",\n  \"content\": \"Reply at depth 21 — should be rejected.\",\n  \"depthLevel\": 21,\n  \"targetUserId\": {{userId}}\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 2 - Virality",
+      "item": [
+        {
+          "name": "Get Virality Score",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/posts/{{postId}}/virality"
+          }
+        }
+      ]
+    }
+  ]
+}
